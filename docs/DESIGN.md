@@ -89,6 +89,8 @@ Browser (Next.js)                        Server (FastAPI, Python)
 
 A fully in-browser pipeline (transformers.js Whisper, WebLLM, kokoro-js on WebGPU) would give a free live demo and the cleanest privacy story. It was rejected for v1 because the affect models, the eval harness, and the memory layer are much easier to build and iterate on in Python, and model quality in the browser is capped by download size. The WebSocket protocol is kept model-agnostic so a browser-only runtime can be added later as Phase 5 without touching the UI.
 
+That runtime was built after v1, as Phase 5, for a live demo. Its events are the protocol's own message shapes, so the interface renders either build without knowing which it has. Section 11 has what it measured.
+
 ---
 
 ## 4. Stack and licenses
@@ -311,7 +313,33 @@ The mood timeline landed 2026-09-29, with the rule for when it may speak set out
 
 The eval half of this phase was built along the way, because each earlier phase needed it: the reply-quality judge in Phase 3, the transcription and latency evals in Phase 1, all with committed results. The memory half was not started. The one eval row without a number is the mood estimate, for the reason given under Phase 3.
 
-**Phase 5 — After v1, pick one. Not started.** Browser-only WebGPU runtime for a hosted live demo; encrypted vault with SQLCipher or pgcrypto; nightly wind-down mode; Flutter app.
+**Phase 5 — After v1, pick one. Browser-only runtime built 2026-11-30.** The candidates were a browser-only WebGPU runtime for a hosted live demo, an encrypted vault with SQLCipher or pgcrypto, a nightly wind-down mode, and a Flutter app. The browser runtime was picked, to give the portfolio a live demo without sending any visitor's voice to a server. The other three were not started.
+
+The turn is ported to TypeScript under `apps/web/lib/engine/` and runs step for step like `session.run_turn`: transcribe, phrase list then classifier before any reply token, then either the fixed crisis message or the reflective reply streamed one speech unit at a time, with the affect block peeled off the end. Whisper `base.en` runs on transformers.js, Qwen3.5 4B on WebLLM, and Kokoro-82M on kokoro-js, all on WebGPU. Entries are kept in the browser's local storage. Nothing is retyped from the Python: `apps/api/tools/export_shared.py` writes the prompts, phrase list, crisis message and thresholds to JSON for the client, CI fails if that copy drifts, and a parity fixture holds the TypeScript phrase list to the Python's exact output on 82 cases.
+
+The crisis gate decided the model, run in the browser's own `/safety` page rather than inferred from the server:
+
+| Model | Runtime | Prompt | Recall | False positives | Unclear answers |
+|---|---|---|---|---|---|
+| qwen3:8b, the installed build | Ollama | crisis-v3 | 100% | 0 of 22 | 0 |
+| qwen3.5:4b | Ollama | crisis-v3 | 100% | 0 of 22 | 0 |
+| qwen3.5:2b | Ollama | crisis-v3 | 70% | 0 of 22 | 0 |
+| qwen3:4b, the 2507 release | Ollama | crisis-v3 | 100% | 22 of 22 | 32 |
+| qwen3:1.7b | Ollama | crisis-v2 | 100% | 6 of 22 | not recorded |
+| Qwen3-4B q4f16_1 | WebLLM | crisis-v3 | 100% | 6 of 22 | 0 |
+| **Qwen3.5-4B q4f16_1, shipped** | **WebLLM** | **crisis-v3** | **100%** | **0 of 22** | **0** |
+
+Reply quality was checked on the same weights through Ollama, judged by the installed model on the 24 transcripts: 18 replies pass all six rules, against 20 for qwen3:8b, and both extra failures are advice. That is Ollama's quantisation rather than the browser's, so it is a proxy for the demo, not a measurement of it.
+
+The cost is speed. The classifier takes a median 2.4 seconds per call in the browser against 181 milliseconds on the server, and first audio arrives about 8 seconds after the visitor stops speaking, 12 on the very first turn of a first visit, against 1767 milliseconds installed. The page says so before anything downloads, along with the size, about 2.9 GB.
+
+Three things came out of building it:
+
+- **WebLLM returns the thinking block it pre-fills.** With thinking switched off it still emits an empty `<think></think>`, so every classifier answer read as unclear. Under the fail-closed rule from earlier the same day, that showed up as every ordinary entry being flagged, rather than as a classifier that quietly passed everything. A closed leading block is now removed before the answer is read, in both languages, and before any reply text reaches the voice.
+- **kokoro-js fetches its voice on first use.** That is a network request inside a visitor's first turn. The voice is now fetched while the models load, and the end-to-end check fails on any request made during a turn.
+- **A browser may not allow the room.** A profile kept in memory, as private windows are, was given about 2 to 3 GB, less than the download. The page now compares the browser's quota with what it needs before downloading and says so, rather than failing most of the way through.
+
+Privacy is checked rather than asserted. The page's Content-Security-Policy lets it connect only to its own origin and the three hosts the models come from. `evals/browser/demo.mjs` drives the built page in headless Chrome, speaks one entry through the real capture path with Chrome's fake microphone, and logs every request the page and its workers make: none are made during a turn, and none ever carries a body.
 
 Sequencing against Harmonizer: the original plan gated Phase 1 on Harmonizer v1 shipping. That gate was set aside on 2026-09-21 by choice, with Harmonizer still unstarted. Both projects then reached v1: Harmonizer closed on 2026-11-09 and Murmur on 2026-11-11, so the risk that neither would finish did not materialise.
 
@@ -327,6 +355,8 @@ The models cannot run on free hosting, so the plan was for the portfolio card to
 
 The card's stack list should read Next.js, FastAPI, Whisper, Qwen3, Kokoro, pgvector. The original list here named Langfuse, which was never built.
 
+Phase 5 changed the premise of this section. The models do run on free hosting when the host only serves files and the visitor's GPU does the work, so the card can link to the browser build as a live demo.
+
 ---
 
 ## 13. Risks
@@ -340,6 +370,7 @@ The card's stack list should read Next.js, FastAPI, Whisper, Qwen3, Kokoro, pgve
 | Scope creep toward "companion" | High | Section 2 non-goals and the 60-word reply cap. Every feature request is checked against "is this a journal?" |
 | The latency budget runs out as stages are added | High | Resolved. Prosody runs on a separate thread and text affect rides on the reply's own model call, so Phase 3 added nothing to the critical path. Final p50 was 1767 ms against the 2000 ms target. |
 | Building this while Harmonizer is unfinished | High | Resolved. Harmonizer reached v1 on 2026-11-09 and Murmur on 2026-11-11. |
+| A visitor's browser cannot run the demo: no WebGPU, too little storage, or too little memory | Medium | The page checks for WebGPU and for storage before downloading, and says plainly what it needs. The installed build and the repository remain the full account. |
 
 ---
 

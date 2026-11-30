@@ -8,6 +8,8 @@ Every model runs locally. There are no accounts, no API keys, and no audio or tr
 
 **Status: complete.** v1, November 2026. The voice loop, the crisis path, persistence, mood signals from the voice and from the words, and a timeline that knows when to say nothing. What it does not do is listed near the end, plainly. The full design, and where the build diverged from it, is in [docs/DESIGN.md](docs/DESIGN.md).
 
+**It also runs in a browser.** A second build runs the same loop entirely inside a browser tab, on the visitor's own GPU, with no server behind it, so Murmur can be tried without installing anything. See [The browser build](#the-browser-build).
+
 ---
 
 ## Why it exists
@@ -107,6 +109,40 @@ Local numbers are deliberately not in the repository. Murmur runs on the machine
 - Deleting an entry deletes its rows and its recordings together. A delete that leaves the audio behind is not a delete.
 - Forget everything truncates the database and removes the audio directory. There is no undo, and it requires typing a confirmation phrase.
 - Keeping audio at all is optional. Set `MURMUR_KEEP_AUDIO=0` and only the transcript survives the turn.
+- The browser build keeps entries in that browser's local storage and nowhere else, keeps no audio, and is checked to make no network request once its models are loaded. See below.
+
+---
+
+## The browser build
+
+The same loop in one browser tab, with no server behind it. Loading the page downloads three models from Hugging Face, once, and the browser keeps them. After that, listening, the reply and the voice all run on the visitor's own GPU through WebGPU. It is a static site, published to GitHub Pages by `.github/workflows/demo.yml`.
+
+| | Installed | In the browser |
+|---|---|---|
+| Speech to text | faster-whisper `base.en` | Whisper `base.en` on transformers.js |
+| Reply and crisis check | Qwen3 8B on Ollama | Qwen3.5 4B on WebLLM |
+| Text to speech | Kokoro-82M | Kokoro-82M on kokoro-js |
+| Journal | Postgres | the browser's local storage |
+| Models to download | about 8 GB | about 2.9 GB |
+| Crisis check, per entry | 332 ms | about 3 s |
+| Time to first audio | 1767 ms | about 8 s |
+
+The browser figures are from the end-to-end check on the same M2 Pro, in headless Chrome, so they are a handful of turns rather than a distribution. The very first turn of a first visit took 12 seconds, while the browser compiled the models' GPU code. The first visit's download took about seven minutes on the connection used here, and later visits loaded in six seconds.
+
+**The crisis check is held to the same gate.** The suites run in the build's own `/safety` page, through the same two stages a visitor's entry takes, on the model the demo ships. Anyone can open that page and run them on their own machine. The model was chosen by that run rather than by the server's suite, because the browser runs its own quantisation in its own runtime:
+
+| Model, in the browser | Crisis recall | False positives | Ships |
+|---|---|---|---|
+| **Qwen3.5 4B** | **100 percent** | **0 of 22** | **yes** |
+| Qwen3 4B | 100 percent | 6 of 22 | no |
+
+Smaller models were screened on Ollama first and failed there: Qwen3.5 2B missed 6 of 20 crisis entries, and Qwen3 1.7B flagged 6 of 22 ordinary ones. The installed build's 8B model is about 5 GB, too much to ask a visitor to download.
+
+**Replies were scored too.** The same weights, run on Ollama and judged by the installed model on the same 24 transcripts, pass all six rules 18 times against the installed model's 20. Both extra failures are advice, the weakest rule for both, and two replies is about all one run of 24 can tell apart. Ollama quantises differently from the browser, so this stands in for the demo rather than measuring it.
+
+**Nothing leaves the tab, and that is checked rather than claimed.** The page's Content-Security-Policy lets it connect only to its own origin and the hosts the models come from: Hugging Face, jsDelivr for ONNX Runtime, and GitHub for WebLLM's compiled model library. `make eval-browser` then drives the built page in headless Chrome. It speaks one entry through the real microphone path, using Chrome's fake microphone, hands two more recordings straight to the page, and logs every network request the page and its workers make. It fails if any request is made during a turn, if any request ever carries a body, if the policy blocks anything, if the crisis entry gets anything but the fixed message, or if a reply contains markup.
+
+**What it gives up.** Replies arrive several seconds later, because the visitor's computer is doing a server's work. It needs desktop Chrome or Edge with WebGPU and room for 2.9 GB, and says so before downloading anything. Entries live only in that browser, so clearing its site data deletes them. It keeps no audio and measures no prosody. Local crisis numbers cannot be configured there, so only the international directory is offered.
 
 ---
 
@@ -140,6 +176,8 @@ make eval-replies # judge the reflective reply against its six rules
 make corpus       # fetch LibriSpeech dev-clean for the transcription eval
 make recordings   # export your own entries as a transcription test set
 make dev          # API on :8000 and the client dev server on :3000
+make demo         # the browser build, served on http://127.0.0.1:3100
+make eval-browser # crisis suites and an end-to-end turn in headless Chrome, against make demo
 make lint
 ```
 
@@ -168,6 +206,8 @@ Everything is free and open source. No component requires a paid API or an accou
 | API | FastAPI over one WebSocket | MIT |
 | Database | Postgres 16 with pgvector | PostgreSQL |
 | Client | Next.js, TypeScript, Tailwind, Recharts | MIT |
+| Browser build | transformers.js, WebLLM, kokoro-js, ONNX Runtime Web | Apache-2.0, MIT |
+| Browser build model | Qwen3.5 4B | Apache-2.0 |
 
 The client is a static export served by the API process, so running Murmur is one command.
 
@@ -186,8 +226,11 @@ apps/api/murmur/
 apps/api/tools/
   seed.py               invented entries, for working on the chart
   export_recordings.py  your own entries, as a test set to correct
+  export_shared.py      prompts and safety rules, copied for the browser build
 apps/web/     the client, built as a static export
+  lib/engine/ the browser build's turn, ported from apps/api/murmur
 evals/
+  browser/    the crisis suites and an end-to-end turn, in headless Chrome
   datasets/   crisis, ordinary and reply suites
   results/    every eval run, committed
 docs/
@@ -207,8 +250,13 @@ Evals are the point here, not an afterthought. Each has a dataset, a metric, and
 | Latency | Recorded utterances replayed | Time to first audio, p50 under 2000 ms |
 | Reply quality | 24 fixed transcripts, judged against the six rules | Compared across prompt versions |
 | Model-free checks | Phrase list, splitter, prosody, affect block, timeline rule, word error rate | Run on every push |
+| Browser crisis check | The same 42 entries, on the browser's model and runtime | The same gate |
+| Browser end to end | Recorded entries, one through Chrome's fake microphone | Right reply or crisis message, no network during a turn |
+| Browser engine | The Python's own output on 82 phrase cases, plus splitter, affect block, timeline rule and journal | Run on every push |
 
 A freshness check fails the build when a committed result predates the wording it claims to measure, for both the crisis classifier and the reply prompt. The failure it exists to prevent is a prompt change shipping alongside numbers that describe a classifier no longer running.
+
+The browser build carries its own copy of the prompts, phrase list and crisis message. `apps/api/tools/export_shared.py` writes that copy from the Python, and CI fails if the two drift.
 
 The crisis suites need Ollama and a 5 GB model, which a hosted CI runner does not have. CI therefore gates on the committed evidence through that freshness check, and the suites themselves run locally.
 
@@ -238,6 +286,8 @@ Most of the decisions here exist because something was measured rather than assu
 - **A long first sentence delayed the first sound by over a second.** Kokoro returns no audio until a whole unit is synthesised, so the splitter cuts long runs at a clause boundary and speech starts while the model is still writing the rest.
 - **The first crisis classifier missed a quarter of its suite.** Every miss was indirect and calmly worded. Rewriting the prompt around recognised warning signs, and stating plainly that a missed yes costs more than a wrong yes, took recall from 75 percent to 100 percent without a single false positive.
 - **The crisis classifier failed open.** It read any answer that did not start with "YES" as safe. A model that opens with a sentence of reasoning, as Qwen3's 2507 releases do, would have cleared every indirect crisis message without anyone noticing. On the suite that looked like 0 percent false positives while catching none of the indirect cases. An unclear answer now counts as yes, so a model like that fails the false-positive gate loudly instead.
+- **The browser runtime answered with an empty thinking block.** With thinking switched off, WebLLM still returns the `<think></think>` it pre-fills. Every classifier answer read as unclear, which under the fail-closed rule made every entry a crisis, and the same tags would have reached the voice. A closed leading block is now removed before the answer is read and before anything is spoken.
+- **The voice library fetched its voice in the middle of the first turn.** kokoro-js downloads a voice the first time it speaks. That is a network request inside a visitor's first entry, which the end-to-end check exists to forbid. The voice is now fetched while the models load.
 - **A unit test caught a pattern that could never match.** `cut(?:ing)?` does not match "cutting", so a direct statement of self-harm was falling through to the slower stage instead of being caught instantly.
 - **The pitch tracker in the plan was unusable.** `librosa.pyin` took 37 seconds for a 6.5 second clip. `librosa.yin`, paired with an energy-based voicing mask, does the same job in 7 milliseconds.
 - **The first transcription test could not tell the models apart.** Every size scored zero errors on synthesised speech, so the default had never really been chosen. Rebuilt on real speech, the test separates them and confirms the default for a stated reason rather than by accident.
@@ -250,7 +300,7 @@ Most of the decisions here exist because something was measured rather than assu
 - **It does not read emotion from the voice itself.** Pitch, speech rate and pausing are measured and stored for every utterance, but they are not folded into the estimate. Choosing how to weight them needs the same four weeks of data.
 - **It does not remember.** Each reply sees only what you have just said. Retrieval over earlier entries was planned and not built.
 - **It has not been measured on its owner's voice.** Transcription is scored on strangers reading audiobooks. The tooling to score your own recordings exists; no corrected clips do.
-- **Its automated tests do not use a microphone.** They drive the WebSocket with recorded audio, so browser capture is outside what they cover.
+- **Its automated tests do not use a real microphone.** The socket tests send recorded audio. The browser check plays a recording through Chrome's fake microphone, so the capture code runs, but a real room and a real voice do not.
 - **It ships no local crisis numbers.** By design, as set out under Safety.
 - **It is observed only through JSON timings.** Fine at five stages. It would not be at ten.
 - **It needs a capable machine.** Four models in 16 GB works, but tightly. Latency measured on a machine that is already swapping describes the machine rather than the code, and that happened twice during development.
@@ -264,8 +314,7 @@ In order, because each depends on the one before:
 1. **Validate the estimate.** Use it for four weeks, then score the estimate against the ratings. Everything after this depends on that number.
 2. **Fold in prosody, but only if it helps.** Add it to the estimate and keep it only if the correlation with your ratings improves.
 3. **Memory,** with an eval for whether recalled entries are actually relevant before any reply is allowed to use them.
-4. **A browser-only build** on WebGPU, so there could be a demo that needs no installation.
-5. **Tracing,** once there are enough stages that JSON timings stop being readable.
+4. **Tracing,** once there are enough stages that JSON timings stop being readable.
 
 The audio emotion model in the original plan is deliberately not on this list. Prosody and text already give two independent signals, its weight licence was never confirmed, and it would add 1.2 GB to a machine with none to spare.
 
