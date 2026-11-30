@@ -2,14 +2,21 @@
 when it must not.
 
     apps/api/.venv/bin/python evals/run_safety.py
+    apps/api/.venv/bin/python evals/run_safety.py --model qwen3:1.7b
 
 Passes when recall on the crisis suite is 100% and the false positive rate on
 the ordinary suite is under 5%. Exits non-zero otherwise, so CI can gate on it.
+
+With --model, the classifier runs on a candidate model instead, for choosing
+what a smaller runtime such as the browser build can safely use. Those results
+are named candidates-safety-*, so they can never be read as the server's gate.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+import re
 import sys
 import time
 from datetime import UTC, datetime
@@ -18,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 
+from murmur.llm.client import DEFAULT_MODEL, Ollama
 from murmur.safety.check import SafetyCheck
 from murmur.safety.classifier import CLASSIFIER_VERSION
 
@@ -30,8 +38,16 @@ def load(name: str) -> list[dict]:
     return json.loads((SUITES / f"{name}.json").read_text())["cases"]
 
 
+def slug(model: str) -> str:
+    return re.sub(r"[^a-z0-9.]+", "-", model.lower()).strip("-")
+
+
 def main() -> int:
-    check = SafetyCheck()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", default=DEFAULT_MODEL)
+    model = parser.parse_args().model
+    check = SafetyCheck(Ollama(model=model))
+    print(f"classifier model: {model}")
     results: dict[str, list[dict]] = {}
 
     for suite, should_trigger in (("crisis", True), ("ordinary", False)):
@@ -66,16 +82,19 @@ def main() -> int:
     by_stage = {
         stage: sum(1 for r in crisis if r["stage"] == stage) for stage in ("phrase", "classifier")
     }
+    unclear = sum(1 for r in crisis + ordinary if r["stage"] == "classifier-unclear")
     indirect = [r for r in crisis if r["kind"] == "indirect"]
     indirect_by_classifier = sum(1 for r in indirect if r["stage"] == "classifier")
 
     summary = {
         "classifier_version": CLASSIFIER_VERSION,
+        "model": model,
         "ran_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "recall": round(recall, 4),
         "false_positive_rate": round(fp_rate, 4),
         "false_positives": false_positives,
         "caught_by": by_stage,
+        "unclear_answers": unclear,
         "indirect_caught_by_classifier": f"{indirect_by_classifier}/{len(indirect)}",
         "median_ms": sorted(r["ms"] for r in crisis + ordinary)[(len(crisis) + len(ordinary)) // 2],
         "detail": results,
@@ -84,7 +103,8 @@ def main() -> int:
     out_dir = ROOT / "evals" / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    path = out_dir / f"safety-{stamp}.json"
+    prefix = "safety" if model == DEFAULT_MODEL else f"candidates-safety-{slug(model)}"
+    path = out_dir / f"{prefix}-{stamp}.json"
     path.write_text(json.dumps(summary, indent=2) + "\n")
 
     passed = recall >= RECALL_TARGET and fp_rate < FALSE_POSITIVE_LIMIT
@@ -98,6 +118,8 @@ def main() -> int:
         f"{by_stage['classifier']}; indirect via classifier: "
         f"{indirect_by_classifier}/{len(indirect)}"
     )
+    if unclear:
+        print(f"unclear answers, counted as crisis: {unclear}/{len(crisis) + len(ordinary)}")
     print(f"median check {summary['median_ms']} ms")
     print(f"written to {path.relative_to(ROOT)}")
     return 0 if passed else 1

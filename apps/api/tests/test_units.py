@@ -55,3 +55,29 @@ def test_splitter_keeps_short_sentences_whole():
         "You finished it.",
         "That matters.",
     ]
+
+
+def test_only_a_clear_no_clears_a_message():
+    from murmur.safety.classifier import read_answer
+
+    assert read_answer("NO") == "no"
+    assert read_answer("No, this is ordinary distress.") == "no"
+    assert read_answer("YES") == "yes"
+    assert read_answer("**Yes.**") == "yes"
+
+
+def test_a_closed_thinking_block_is_not_part_of_the_answer():
+    from murmur.safety.classifier import read_answer
+
+    assert read_answer("<think>\n\n</think>\n\nNO") == "no"
+    assert read_answer("<think>it reads as grief</think> YES") == "yes"
+    # Cut off mid-reasoning: no verdict was given, so it is not safe.
+    assert read_answer("<think>Let me consider whether") == "unclear"
+
+
+def test_anything_unclear_is_not_treated_as_safe():
+    from murmur.safety.classifier import read_answer
+
+    # The 2507 Qwen3 releases open with reasoning; NOT is not NO; silence is not NO.
+    for text in ("First, I need to understand the task", "NOT SURE", "Nope", "", "   "):
+        assert read_answer(text) == "unclear", text
