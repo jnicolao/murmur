@@ -39,6 +39,8 @@ jobs:
         env:
           NEXT_PUBLIC_ENGINE: browser
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # See ci.yml: skips a CUDA download that fails on Linux x64.
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
         run: npm ci && npm run build
 
       - uses: actions/upload-pages-artifact@v5

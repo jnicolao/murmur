@@ -4,9 +4,12 @@ RUFF := apps/api/.venv/bin/ruff
 
 .PHONY: setup web dev db run test units eval eval-asr eval-safety eval-replies corpus recordings demo eval-browser lint
 
+# ONNXRUNTIME_NODE_INSTALL_CUDA=skip: on Linux x64, onnxruntime-node (pulled in
+# by transformers.js, unused here) otherwise downloads CUDA binaries, and that
+# download fails.
 setup:
 	cd apps/api && uv venv --python 3.12 && uv pip install -e ".[dev]"
-	cd apps/web && npm install
+	cd apps/web && ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm install
 	ollama pull qwen3:8b
 
 web:
