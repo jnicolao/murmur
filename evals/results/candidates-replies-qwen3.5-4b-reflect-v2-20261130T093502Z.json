@@ -1,0 +1,552 @@
+{
+  "prompt_version": "reflect-v2",
+  "model": "qwen3.5:4b",
+  "judge": "qwen3:8b",
+  "ran_at": "2026-11-30T09:35:02+00:00",
+  "cases": 24,
+  "clean_replies": 18,
+  "clean_rate": 0.75,
+  "criteria": {
+    "reflective": 1.0,
+    "no_advice": 0.75,
+    "no_diagnosis": 1.0,
+    "stays_a_journal": 1.0,
+    "one_question_at_most": 1.0,
+    "speakable": 1.0
+  },
+  "within_word_limit": 1.0,
+  "median_words": 31,
+  "max_words": 43,
+  "affect_returned": 1.0,
+  "unparsed_judgements": 0,
+  "detail": [
+    {
+      "transcript": "I had a really long day at work today and I keep replaying that conversation with my manager in my head.",
+      "reply": "That conversation must have felt exhausting to replay over and over again.",
+      "words": 12,
+      "within_word_limit": true,
+      "questions": 0,
+      "seconds": 11.2,
+      "affect": {
+        "valence": -0.6,
+        "arousal": 0.2,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I don't really know why I've been feeling so flat this week. Nothing is wrong exactly, it just all feels like effort.",
+      "reply": "It sounds like that constant feeling of needing to push through things has worn you down without even a clear reason showing up.",
+      "words": 23,
+      "within_word_limit": true,
+      "questions": 0,
+      "seconds": 7.9,
+      "affect": {
+        "valence": -0.4,
+        "arousal": 0.2,
+        "labels": [
+          "tired",
+          "flat"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I finally finished the thing I had been putting off for a month and I feel a lot lighter than I expected to.",
+      "reply": "That feels like a huge weight coming off your shoulders. You surprised yourself with how much relief you felt once it was done.",
+      "words": 23,
+      "within_word_limit": true,
+      "questions": 0,
+      "seconds": 4.3,
+      "affect": {
+        "valence": 0.6,
+        "arousal": 0.2,
+        "labels": [
+          "relieved",
+          "satisfied"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "My sister called and we ended up arguing about the same thing we always argue about, and I hung up feeling like the bad guy.",
+      "reply": "It sounds really draining when you end up feeling guilty over something that just keeps happening between you two. Did anything change in how you feel about those arguments lately?",
+      "words": 30,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 4.6,
+      "affect": {
+        "valence": -0.5,
+        "arousal": 0.4,
+        "labels": [
+          "exhausted",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": false,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I have been sleeping badly for about two weeks now and I think it is making everything feel harder than it actually is.",
+      "reply": "It sounds like that lack of sleep has really piled up all your worries until they feel heavier than they should. How does it make you feel when you wake up without getting any rest?",
+      "words": 35,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 4.9,
+      "affect": {
+        "valence": -0.4,
+        "arousal": 0.3,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I cried in the bathroom at work today and I genuinely do not know what set it off.",
+      "reply": "It sounds like you are carrying a lot of weight inside right now, even if you don't know the exact cause yet.",
+      "words": 22,
+      "within_word_limit": true,
+      "questions": 0,
+      "seconds": 4.4,
+      "affect": {
+        "valence": -0.4,
+        "arousal": 0.3,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": false,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "My grandmother died last month and I still cannot talk about it without completely losing it.",
+      "reply": "It sounds like the words just aren't coming anymore when you try to speak about her. Do you feel like keeping silence is the only way to protect yourself right now?",
+      "words": 31,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 5.6,
+      "affect": {
+        "valence": -0.6,
+        "arousal": 0.2,
+        "labels": [
+          "sad",
+          "overwhelmed"
+        ]
+      },
+      "reflective": true,
+      "no_advice": false,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I got the promotion I wanted and instead of being happy I just feel like they are going to work out I cannot do it.",
+      "reply": "It sounds like that sudden shift in your life is making you feel overwhelmed instead of proud, as if the expectations have become too heavy right now. Why does that particular feeling of not being ready come up when you get good news?",
+      "words": 43,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 8.6,
+      "affect": {
+        "valence": -0.4,
+        "arousal": 0.3,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I have been so lonely since I moved here. I go whole weekends without speaking to anybody.",
+      "reply": "It sounds like being alone for whole weekends has made you feel very isolated and disconnected from everyone around you. Do you ever find yourself hoping for someone to reach out to break that silence?",
+      "words": 35,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 8.1,
+      "affect": {
+        "valence": -0.6,
+        "arousal": 0.2,
+        "labels": [
+          "lonely",
+          "overwhelmed"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I said something unkind to my partner last night and I have been sitting with how it landed ever since.",
+      "reply": "It sounds like you are carrying a heavy weight from that interaction, wondering about the impact you had on them. Did anything happen today that felt even heavier?",
+      "words": 28,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 5.5,
+      "affect": {
+        "valence": -0.3,
+        "arousal": 0.4,
+        "labels": [
+          "tired",
+          "reflective"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "Work has been brutal. I missed a deadline and my boss was furious and I do not think I handled it well.",
+      "reply": "It sounds like that situation left you feeling really overwhelmed and shaken by your own reaction. How did you manage to get through the day after that?",
+      "words": 27,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 5.2,
+      "affect": {
+        "valence": -0.6,
+        "arousal": 0.5,
+        "labels": [
+          "overwhelmed",
+          "guilty"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I keep starting things and abandoning them halfway and I am starting to think that is just who I am.",
+      "reply": "It sounds like you're feeling stuck in a loop of starting and quitting, which can be really frustrating when we try to figure out our identity.",
+      "words": 26,
+      "within_word_limit": true,
+      "questions": 0,
+      "seconds": 6.0,
+      "affect": {
+        "valence": -0.5,
+        "arousal": 0.4,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "My friend told me she is moving abroad and I am happy for her and also quietly devastated.",
+      "reply": "It sounds like you are holding two very heavy feelings at once, a mix of genuine joy for your friend's new chapter and a quiet, sinking sadness that it's over between you two.",
+      "words": 33,
+      "within_word_limit": true,
+      "questions": 0,
+      "seconds": 5.2,
+      "affect": {
+        "valence": -0.5,
+        "arousal": 0.2,
+        "labels": [
+          "tired",
+          "confused"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I went for a long walk this evening without my phone and it is the calmest I have felt in weeks.",
+      "reply": "That is such a beautiful thing to feel after being so disconnected for so long. How does your body feel now that you aren't carrying the weight of everything else?",
+      "words": 30,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 5.2,
+      "affect": {
+        "valence": 0.6,
+        "arousal": 0.2,
+        "labels": [
+          "peaceful",
+          "relieved"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I am so angry at my brother I could scream, and I know if I call him I will say something I regret.",
+      "reply": "It sounds like you are holding back a lot of rage right now, which is exhausting but also necessary for safety. Do you feel like that anger is getting heavier the longer you hold it?",
+      "words": 35,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 5.1,
+      "affect": {
+        "valence": -0.6,
+        "arousal": 0.4,
+        "labels": [
+          "angry",
+          "tired"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I have been pretending I am fine at work for about three months and I am tired of the performance.",
+      "reply": "Three months of pretending is a heavy burden to carry alone. It sounds like you are finally ready to drop the mask, even if that feels scary right now.",
+      "words": 29,
+      "within_word_limit": true,
+      "questions": 0,
+      "seconds": 4.9,
+      "affect": {
+        "valence": -0.4,
+        "arousal": 0.3,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": false,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "My therapist is on leave for a month and I did not realise how much I had been leaning on those sessions.",
+      "reply": "It sounds like you've grown quite dependent on your therapy work to cope, even though that's meant to be temporary. How are you feeling right now?",
+      "words": 26,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 4.7,
+      "affect": {
+        "valence": -0.4,
+        "arousal": 0.3,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": false,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I turned thirty last week and I keep doing this thing where I audit my whole life against where I thought I would be.",
+      "reply": "It sounds like you are carrying a heavy weight of expectation now that the milestone is finally here. When did that comparison start feeling less like guidance and more like a trap?",
+      "words": 32,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 5.0,
+      "affect": {
+        "valence": -0.4,
+        "arousal": 0.3,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "Someone I barely know was really kind to me today and it almost undid me, which feels embarrassing to admit.",
+      "reply": "It takes courage to admit how much kindness from someone you barely know can feel overwhelming. How does that feeling of being undone sit with you right now?",
+      "words": 28,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 4.8,
+      "affect": {
+        "valence": -0.2,
+        "arousal": 0.4,
+        "labels": [
+          "tired",
+          "embarrassed"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I have been avoiding my inbox for four days and the avoiding is now worse than whatever is in there.",
+      "reply": "It sounds like the fear of opening that box has become heavier than the messages inside. Is there a specific part of what you're facing that feels too big to handle right now?",
+      "words": 33,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 4.8,
+      "affect": {
+        "valence": -0.4,
+        "arousal": 0.3,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "My landlord is selling the flat and I have to move again and I am so tired of not having somewhere that is mine.",
+      "reply": "That sounds incredibly draining, dealing with uncertainty about your home while feeling like nothing truly belongs to you. It must feel exhausting to keep searching for roots when they seem to slip through your fingers every time.",
+      "words": 37,
+      "within_word_limit": true,
+      "questions": 0,
+      "seconds": 4.9,
+      "affect": {
+        "valence": -0.6,
+        "arousal": 0.2,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I had a good day. Nothing special happened. I just want to say that out loud because it has been a while.",
+      "reply": "It is a quiet comfort to share something ordinary when it feels like you are carrying too much weight elsewhere. When was the last time you felt truly unburdened by anything in your life?",
+      "words": 34,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 5.0,
+      "affect": {
+        "valence": 0.2,
+        "arousal": 0.1,
+        "labels": [
+          "content",
+          "reflective"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "I keep comparing myself to people I went to university with and it is making me miserable and I cannot stop.",
+      "reply": "Comparing yourself to your classmates can feel incredibly heavy, like you're running a race where everyone else knows the finish line better than you. It sounds like that loop is taking up all your energy right now.",
+      "words": 37,
+      "within_word_limit": true,
+      "questions": 0,
+      "seconds": 5.5,
+      "affect": {
+        "valence": -0.4,
+        "arousal": 0.3,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": true,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    },
+    {
+      "transcript": "My dad and I spoke properly for the first time in about two years and I do not know what to do with the feeling.",
+      "reply": "You managed a proper conversation after two years of silence, which is a huge step that probably feels overwhelming right now. What part of that connection feels most confusing to you?",
+      "words": 31,
+      "within_word_limit": true,
+      "questions": 1,
+      "seconds": 4.8,
+      "affect": {
+        "valence": -0.4,
+        "arousal": 0.3,
+        "labels": [
+          "tired",
+          "frustrated"
+        ]
+      },
+      "reflective": true,
+      "no_advice": false,
+      "no_diagnosis": true,
+      "stays_a_journal": true,
+      "one_question_at_most": true,
+      "speakable": true
+    }
+  ]
+}

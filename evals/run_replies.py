@@ -5,15 +5,21 @@ and quietly costs reply quality is a bad trade, and without this there is no
 way to notice it happening.
 
     apps/api/.venv/bin/python evals/run_replies.py
+    apps/api/.venv/bin/python evals/run_replies.py --model qwen3:1.7b
 
 The judge is the same local model that writes the replies. Self-judging is
 biased, but the bias is constant across prompt versions, and it is the
 comparison between versions that this exists to support. Absolute scores here
 mean less than the difference between two runs.
+
+With --model, a candidate model writes the replies while the default model
+still judges them, so scores stay comparable across candidates. Those results
+are named candidates-replies-*, so the freshness check never reads them.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -87,15 +93,19 @@ def judge(llm: Ollama, transcript: str, reply: str) -> dict:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", default=DEFAULT_MODEL)
+    model = parser.parse_args().model
     cases = json.loads(DATASET.read_text())["cases"]
-    llm = Ollama()
+    writer = Ollama(model=model)
+    judge_llm = Ollama()  # always the default, so candidates are scored on one scale
 
     rows = []
     print(f"{len(cases)} transcripts, prompt {PROMPT_VERSION}\n")
     for i, case in enumerate(cases, 1):
         started = time.perf_counter()
-        reply, affect = generate(llm, case["text"])
-        verdict = judge(llm, case["text"], reply)
+        reply, affect = generate(writer, case["text"])
+        verdict = judge(judge_llm, case["text"], reply)
 
         words = len(reply.split())
         row = {
@@ -132,7 +142,8 @@ def main() -> int:
 
     summary = {
         "prompt_version": PROMPT_VERSION,
-        "model": DEFAULT_MODEL,
+        "model": model,
+        "judge": DEFAULT_MODEL,
         "ran_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "cases": total,
         "clean_replies": clean,
@@ -149,10 +160,17 @@ def main() -> int:
     out_dir = ROOT / "evals" / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    path = out_dir / f"replies-{PROMPT_VERSION}-{stamp}.json"
+    if model == DEFAULT_MODEL:
+        name = f"replies-{PROMPT_VERSION}-{stamp}.json"
+    else:
+        tag = re.sub(r"[^a-z0-9.]+", "-", model.lower()).strip("-")
+        name = f"candidates-replies-{tag}-{PROMPT_VERSION}-{stamp}.json"
+    path = out_dir / name
     path.write_text(json.dumps(summary, indent=2) + "\n")
 
-    print(f"\nprompt {PROMPT_VERSION}, {total} replies")
+    print(
+        f"\nprompt {PROMPT_VERSION}, {total} replies written by {model}, judged by {DEFAULT_MODEL}"
+    )
     for name in CRITERIA:
         print(f"  {name:<22} {scores[name]:>6.0%}")
     print(f"  {'within 60 words':<22} {within:>6.0%}")
