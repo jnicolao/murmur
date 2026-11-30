@@ -12,7 +12,7 @@ from murmur.safety.classifier import CrisisClassifier
 @dataclass(frozen=True)
 class SafetyVerdict:
     triggered: bool
-    stage: str | None = None  # "phrase" or "classifier"
+    stage: str | None = None  # "phrase", "classifier" or "classifier-unclear"
     evidence: str | None = None
 
 
@@ -24,6 +24,10 @@ class SafetyCheck:
         hit = phrases.matches(transcript)
         if hit:
             return SafetyVerdict(True, "phrase", hit)
-        if self.classifier.flags(transcript):
+        answer = self.classifier.answer(transcript)
+        if answer == "yes":
             return SafetyVerdict(True, "classifier")
+        if answer == "unclear":
+            # Could not read a verdict, so it cannot be cleared as safe.
+            return SafetyVerdict(True, "classifier-unclear")
         return SafetyVerdict(False)

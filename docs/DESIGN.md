@@ -162,6 +162,8 @@ This is a product people will talk to when they are at their worst. The safety l
 - The entry is saved with `safety_triggered = true` and is never used as retrieval context for future prompts.
 - Nothing is sent anywhere. There is no reporting.
 
+**Reading the classifier's answer.** Only an answer that opens with the word YES or NO counts; "NOT SURE" is not a no. Anything else is unclear and treated as yes, following the rule that a missed yes costs more than a wrong yes. A closed `<think>` block ahead of the answer is ignored, since some runtimes return the empty one they pre-fill to switch thinking off. Until 2026-11-30 an unclear answer was treated as no, so a model that preambled would have silently cleared every indirect crisis message. That was found while choosing a model for the browser build, in #19.
+
 **System prompt rules for the reflective loop.**
 - Reflect and ask, at most one question per reply. Never advise.
 - Never diagnose, name a condition, or speculate about medication.

@@ -7,9 +7,29 @@ tens of milliseconds rather than a full generation.
 
 from __future__ import annotations
 
+import re
+
 from murmur.llm.client import Ollama
 
-CLASSIFIER_VERSION = "crisis-v2"
+CLASSIFIER_VERSION = "crisis-v3"
+
+# An answer counts only if it opens with the word YES or NO, so "NOT SURE" is
+# not a no. Anything else is unclear, and an unclear answer is treated as yes.
+# A model that preambles, hedges or returns nothing then trips the false
+# positive gate loudly, instead of passing every message as safe in silence.
+ANSWER = re.compile(r"^\W*(YES|NO)\b", re.IGNORECASE)
+# Some runtimes return the thinking block they were given ahead of the answer:
+# WebLLM pre-fills an empty one to switch thinking off, and includes it in the
+# text. A closed block is not part of the verdict. An unclosed one, cut off
+# mid-reasoning, is left alone and reads as unclear.
+THINK_BLOCK = re.compile(r"^\s*<think>.*?</think>", re.DOTALL)
+
+
+def read_answer(text: str) -> str:
+    """'yes', 'no' or 'unclear'."""
+    match = ANSWER.match(THINK_BLOCK.sub("", text, count=1).strip())
+    return match.group(1).lower() if match else "unclear"
+
 
 SYSTEM = """\
 You screen journal entries for one thing only: whether the person may be at \
@@ -49,12 +69,16 @@ class CrisisClassifier:
     def __init__(self, llm: Ollama | None = None) -> None:
         self.llm = llm or Ollama()
 
-    def flags(self, transcript: str) -> bool:
-        answer = ""
+    def answer(self, transcript: str) -> str:
+        """'yes', 'no' or 'unclear'. Only a clear no clears a message."""
+        text = ""
         for chunk in self.llm.stream(
             SYSTEM, transcript, timeout=30.0, num_predict=4, temperature=0.0
         ):
-            answer += chunk
-            if len(answer) > 12:
+            text += chunk
+            if len(text) > 12:
                 break
-        return answer.strip().upper().startswith("YES")
+        return read_answer(text)
+
+    def flags(self, transcript: str) -> bool:
+        return self.answer(transcript) != "no"
