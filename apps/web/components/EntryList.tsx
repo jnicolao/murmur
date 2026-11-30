@@ -1,15 +1,14 @@
 "use client";
 
-import { API, type Entry } from "@/lib/api";
+import type { Entry } from "@/lib/api";
 
-export function EntryList({ entries, onChanged }: { entries: Entry[]; onChanged: () => void }) {
+export function EntryList({ entries, onDelete }: { entries: Entry[]; onDelete: (id: number) => Promise<void> | void }) {
   if (entries.length === 0) {
     return <p className="text-sm text-[var(--color-muted)]">Nothing here yet.</p>;
   }
 
   const remove = async (id: number) => {
-    await fetch(`${API}/entries/${id}`, { method: "DELETE" });
-    onChanged();
+    await onDelete(id);
   };
 
   return (
