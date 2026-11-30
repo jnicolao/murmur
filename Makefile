@@ -2,7 +2,7 @@ PY := apps/api/.venv/bin/python
 UVICORN := apps/api/.venv/bin/uvicorn
 RUFF := apps/api/.venv/bin/ruff
 
-.PHONY: setup web dev db run test units eval eval-asr eval-safety eval-replies corpus recordings lint
+.PHONY: setup web dev db run test units eval eval-asr eval-safety eval-replies corpus recordings demo eval-browser lint
 
 setup:
 	cd apps/api && uv venv --python 3.12 && uv pip install -e ".[dev]"
@@ -53,6 +53,20 @@ eval-safety:
 
 eval-replies:
 	$(PY) evals/run_replies.py
+
+# The browser-only build, served the way GitHub Pages serves it. Every model
+# runs in the tab, so there is nothing else to start.
+demo:
+	cd apps/web && NEXT_PUBLIC_ENGINE=browser npm run build
+	python3 -m http.server 3100 --bind 127.0.0.1 --directory apps/web/out
+
+# Needs `make demo` running, and Chrome. The first run downloads about 3 GB of
+# models into ~/.murmur/browser-profile; later runs reuse them.
+eval-browser:
+	$(PY) evals/browser/clips.py
+	cd evals/browser && npm install --no-fund --no-audit --silent
+	node evals/browser/safety.mjs
+	node evals/browser/demo.mjs
 
 lint:
 	$(RUFF) check apps/api/murmur apps/api/tests evals
