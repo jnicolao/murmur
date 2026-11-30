@@ -355,7 +355,7 @@ The models cannot run on free hosting, so the plan was for the portfolio card to
 
 The card's stack list should read Next.js, FastAPI, Whisper, Qwen3, Kokoro, pgvector. The original list here named Langfuse, which was never built.
 
-Phase 5 changed the premise of this section. The models do run on free hosting when the host only serves files and the visitor's GPU does the work, so the card can link to the browser build as a live demo.
+Phase 5 changed the premise of this section. The models do run on free hosting when the host only serves files and the visitor's GPU does the work, so the card can link to the browser build as a live demo. It is live at [murmur-journal.vercel.app](https://murmur-journal.vercel.app), rebuilt from `main` on every push.
 
 ---
 

@@ -8,7 +8,7 @@ Every model runs locally. There are no accounts, no API keys, and no audio or tr
 
 **Status: complete.** v1, November 2026. The voice loop, the crisis path, persistence, mood signals from the voice and from the words, and a timeline that knows when to say nothing. What it does not do is listed near the end, plainly. The full design, and where the build diverged from it, is in [docs/DESIGN.md](docs/DESIGN.md).
 
-**It also runs in a browser.** A second build runs the same loop entirely inside a browser tab, on the visitor's own GPU, with no server behind it, so Murmur can be tried without installing anything. See [The browser build](#the-browser-build).
+**Try it in your browser: [murmur-journal.vercel.app](https://murmur-journal.vercel.app).** A second build runs the same loop entirely inside the browser tab, on the visitor's own GPU, with no server behind it, so Murmur can be tried without installing anything. It needs desktop Chrome or Edge and downloads about 2.9 GB of models once. See [The browser build](#the-browser-build).
 
 ---
 
@@ -115,7 +115,7 @@ Local numbers are deliberately not in the repository. Murmur runs on the machine
 
 ## The browser build
 
-The same loop in one browser tab, with no server behind it. Loading the page downloads three models from Hugging Face, once, and the browser keeps them. After that, listening, the reply and the voice all run on the visitor's own GPU through WebGPU. It is a static site, published to GitHub Pages by `.github/workflows/demo.yml`.
+The same loop in one browser tab, with no server behind it. Loading the page downloads three models from Hugging Face, once, and the browser keeps them. After that, listening, the reply and the voice all run on the visitor's own GPU through WebGPU. It is a static site, live at [murmur-journal.vercel.app](https://murmur-journal.vercel.app), which Vercel rebuilds from `main` on every push. The Vercel project builds from `apps/web` with the Other preset and output directory `out`, and sets `NEXT_PUBLIC_ENGINE=browser` and `ONNXRUNTIME_NODE_INSTALL_CUDA=skip`. `.github/workflows/demo.yml` can publish the same build to GitHub Pages instead.
 
 | | Installed | In the browser |
 |---|---|---|
