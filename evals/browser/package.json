@@ -1,0 +1,9 @@
+{
+  "name": "murmur-browser-evals",
+  "private": true,
+  "type": "module",
+  "description": "Drives the browser build in headless Chrome: the crisis suite on /safety, and a full turn through the microphone.",
+  "dependencies": {
+    "puppeteer-core": "^24.43.1"
+  }
+}
