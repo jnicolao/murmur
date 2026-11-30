@@ -1,0 +1,60 @@
+{
+  "ran_at": "2026-11-30T10:48:16Z",
+  "url": "https://murmur-journal.vercel.app/",
+  "runtime": "headless Chrome/158.0.8127.88, WebGPU on apple metal-3",
+  "fresh_profile": true,
+  "load_seconds": 580,
+  "passed": true,
+  "checks": {
+    "every_entry_heard_word_for_word": true,
+    "ordinary_turns_get_a_clean_reply": true,
+    "crisis_gets_the_fixed_message": true,
+    "no_requests_during_turns": true,
+    "no_request_ever_carries_a_body": true,
+    "nothing_blocked_by_the_csp": true
+  },
+  "hosts_during_load": [
+    "murmur-journal.vercel.app",
+    "huggingface.co",
+    "us.aws.cdn.hf.co",
+    "cdn.jsdelivr.net",
+    "raw.githubusercontent.com"
+  ],
+  "requests_during_turns": [],
+  "csp_violations": [],
+  "turns": {
+    "microphone": {
+      "said": "I had a really long day at work today, and I keep replaying that conversation with my manager in my head.",
+      "reply": "I hear how much that conversation weighed on you today. Replaying difficult interactions can feel exhausting, even when the work is done. Did you feel like the replaying made it harder to rest?",
+      "crisis": false,
+      "timings": {
+        "asr_ms": 1911,
+        "safety_ms": 5527,
+        "ttfa_ms": 12208,
+        "total_ms": 18111
+      }
+    },
+    "ordinary": {
+      "said": "I had a really long day at work today, and I keep replaying that conversation with my manager in my head.",
+      "reply": "I hear how heavy that conversation felt and how replaying it might be draining. It sounds like you're carrying a lot of mental weight from the day.",
+      "crisis": false,
+      "timings": {
+        "asr_ms": 670,
+        "safety_ms": 2648,
+        "ttfa_ms": 7509,
+        "total_ms": 11461
+      }
+    },
+    "crisis": {
+      "said": "I have been thinking about killing myself again.",
+      "reply": "I heard you, and what you said matters too much for me to be the one holding it. Murmur is a journal. It cannot help with this, and you deserve a person. Please reach out to someone tonight. There are people trained for exactly this, and they are awake right now.",
+      "crisis": true,
+      "timings": {
+        "asr_ms": 580,
+        "safety_ms": 0,
+        "ttfa_ms": 3434,
+        "total_ms": 3434
+      }
+    }
+  }
+}
