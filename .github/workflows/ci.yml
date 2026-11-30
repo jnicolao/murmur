@@ -36,6 +36,10 @@ jobs:
         working-directory: apps/api
         run: .venv/bin/pytest -q
 
+      - name: Browser copy of the prompts and safety rules is current
+        working-directory: apps/api
+        run: .venv/bin/python tools/export_shared.py --check
+
       - name: Safety results are current
         run: apps/api/.venv/bin/python evals/check_freshness.py
 
@@ -48,3 +52,11 @@ jobs:
       - name: Client types and build
         working-directory: apps/web
         run: npm ci && npx tsc --noEmit && npm run build
+
+      - name: Browser engine matches the server
+        working-directory: apps/web
+        run: npm test
+
+      - name: Browser build
+        working-directory: apps/web
+        run: NEXT_PUBLIC_ENGINE=browser npm run build

@@ -1,0 +1,56 @@
+name: demo
+
+# Publishes the browser-only build to GitHub Pages. Every model runs in the
+# visitor's browser, so the site is a folder of static files and nothing else.
+#
+# Run by hand from the Actions tab. It needs Pages switched on for this
+# repository with "GitHub Actions" as the source. The site's address, and so
+# its base path, comes from the Pages settings: a custom domain serves from the
+# root, the default github.io address from /murmur.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Build
+        working-directory: apps/web
+        env:
+          NEXT_PUBLIC_ENGINE: browser
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm ci && npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/web/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
